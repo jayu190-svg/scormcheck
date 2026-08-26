@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCORM Check — seat time and CE credit inputs for Storyline and Rise</title>
+<meta name="description" content="Drop in Articulate Storyline or Rise SCORM zips. Get a documented seat-time estimate, the NASBA word-count formula worked out, and package checks — on an Excel report you can file.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Public+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231F7A5C'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' fill='white' text-anchor='middle'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#F7F8F6;        /* worksheet, not cream */
+  --ink:#1E2426;
+  --ink-soft:#4B5553;
+  --ledger:#1F7A5C;       /* bookkeeping green — the deliverable is an Excel workbook */
+  --ledger-dark:#155C45;
+  --flag:#B45309;         /* the report's warning fill */
+  --grid:#D8DCD6;
+  --row:#EAF3EE;
+  --card:#FFFFFF;
+  --radius:10px;
+  --maxw:1060px;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.6 "Public Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:1.12;letter-spacing:-.015em}
+h1{font-size:clamp(2rem,4.6vw,3.1rem);font-weight:700}
+h2{font-size:clamp(1.45rem,2.6vw,1.9rem);font-weight:700;margin-bottom:.6rem}
+h3{font-size:1.08rem;font-weight:700}
+p{max-width:62ch}
+a{color:var(--ledger-dark)}
+code,.mono{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+section{padding:56px 0}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ledger-dark)}
+
+/* header */
+header{border-bottom:1px solid var(--grid);background:var(--paper)}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.logo{display:flex;gap:.55rem;align-items:center;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:1.05rem;color:var(--ink);text-decoration:none}
+.logo .tick{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--ledger);color:#fff;font-size:.9rem}
+.nav a.plain{color:var(--ink-soft);text-decoration:none;font-size:.95rem;margin-left:1.1rem}
+.nav a.plain:hover{color:var(--ink)}
+
+/* buttons */
+.btn{display:inline-block;padding:.72rem 1.15rem;border-radius:9px;font-weight:600;text-decoration:none;font-size:.98rem;border:1.5px solid transparent}
+.btn.primary{background:var(--ledger);color:#fff}
+.btn.primary:hover{background:var(--ledger-dark)}
+.btn.ghost{border-color:var(--grid);color:var(--ink);background:var(--card)}
+.btn.ghost:hover{border-color:var(--ink-soft)}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ledger);outline-offset:2px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;padding:64px 0 60px}
+.hero .sub{margin:1rem 0 1.5rem;color:var(--ink-soft);font-size:1.08rem}
+.cta-row{display:flex;gap:.7rem;flex-wrap:wrap}
+.cta-note{margin-top:.7rem;font-size:.86rem;color:var(--ink-soft)}
+
+/* the signature: a live-looking report */
+.report{background:var(--card);border:1px solid var(--grid);border-radius:var(--radius);box-shadow:0 14px 34px rgba(30,36,38,.08);overflow:hidden;animation:rise .5s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.report{animation:none}}
+.report .bar{display:flex;gap:.5rem;align-items:center;padding:.55rem .9rem;border-bottom:1px solid var(--grid);font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--ink-soft)}
+.report .bar .tab{padding:.2rem .55rem;border:1px solid var(--grid);border-radius:6px}
+.report .bar .tab.on{background:var(--row);border-color:var(--ledger);color:var(--ledger-dark)}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+th{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);text-align:left}
+th,td{padding:.5rem .9rem;border-bottom:1px solid var(--grid);white-space:nowrap}
+td.num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+tr.ok td:last-child{color:var(--ledger-dark)}
+tr.warn{background:#FDF3E7}
+tr.warn td:last-child{color:var(--flag)}
+.formula{padding:.75rem .9rem;font-family:"IBM Plex Mono",monospace;font-size:.78rem;background:var(--row);color:var(--ink);border-top:2px solid var(--ledger)}
+.formula b{color:var(--ledger-dark)}
+.report-cap{margin-top:.6rem;font-size:.82rem;color:var(--ink-soft)}
+
+/* truth table */
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:1.4rem}
+.v-card{background:var(--card);border:1px solid var(--grid);border-radius:var(--radius);padding:1.1rem 1.2rem}
+.v-card h3{margin-bottom:.5rem}
+.v-card ul{margin:0;padding-left:1.1rem;color:var(--ink-soft)}
+.v-card li{margin:.35rem 0}
+.v-card.us{border-color:var(--ledger)}
+.v-card.us li{color:var(--ink)}
+
+/* sheets */
+.sheets{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:1.4rem}
+.sheet{background:var(--card);border:1px solid var(--grid);border-radius:var(--radius);padding:1rem 1.05rem}
+.sheet .mono{display:block;font-size:.72rem;color:var(--ledger-dark);margin-bottom:.45rem}
+.sheet p{font-size:.9rem;color:var(--ink-soft);margin-top:.35rem}
+.sheet .lock{font-size:.72rem;color:var(--flag);font-family:"IBM Plex Mono",monospace}
+
+/* checks strip */
+.checks{background:var(--ink);color:#EDF2EF;border-radius:var(--radius);padding:1.5rem 1.6rem;margin-top:1.4rem}
+.checks h2{color:#fff}
+.checks ul{list-style:none;padding:0;margin:.9rem 0 0;display:grid;grid-template-columns:1fr 1fr;gap:.55rem .1.4rem}
+.checks li{padding-left:1.5rem;position:relative;font-size:.95rem}
+.checks li::before{content:"⚠";position:absolute;left:0;color:#F2B96B}
+.checks li.good::before{content:"✓";color:#7BD8B0}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:1.5rem}
+.plan{background:var(--card);border:1px solid var(--grid);border-radius:var(--radius);padding:1.35rem;display:flex;flex-direction:column;gap:.65rem}
+.plan.hot{border:2px solid var(--ledger);position:relative}
+.plan.hot .badge{position:absolute;top:-11px;left:1.1rem;background:var(--ledger);color:#fff;font-size:.7rem;font-family:"IBM Plex Mono",monospace;letter-spacing:.06em;padding:.15rem .55rem;border-radius:99px}
+.price{font-family:"Space Grotesk",sans-serif;font-size:1.9rem;font-weight:700}
+.price small{font-size:.95rem;color:var(--ink-soft);font-weight:500}
+.plan ul{margin:0;padding-left:1.1rem;color:var(--ink-soft);font-size:.93rem;flex:1}
+.plan li{margin:.3rem 0}
+
+/* faq */
+details{background:var(--card);border:1px solid var(--grid);border-radius:var(--radius);padding:.9rem 1.1rem;margin:.55rem 0}
+summary{cursor:pointer;font-weight:600;font-family:"Space Grotesk",sans-serif}
+details p{margin-top:.6rem;color:var(--ink-soft)}
+
+footer{border-top:1px solid var(--grid);padding:2.2rem 0 3rem;color:var(--ink-soft);font-size:.88rem}
+footer p{max-width:none}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:44px}
+  .sheets{grid-template-columns:1fr 1fr}
+  .versus{grid-template-columns:1fr}
+  .plans{grid-template-columns:1fr}
+  .checks ul{grid-template-columns:1fr}
+  th,td{padding:.45rem .6rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#"><span class="tick">✓</span>SCORM Check</a>
+    <nav>
+      <a class="plain" href="#report">The report</a>
+      <a class="plain" href="#pricing">Pricing</a>
+      <a class="plain" href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div>
+      <p class="eyebrow">For Articulate Storyline &amp; Rise packages</p>
+      <h1>Seat time and CE credit inputs, read straight from the published package.</h1>
+      <p class="sub">Drop in your SCORM zips. Get a documented seat-time estimate, the word count, audio/video
+        minutes and question count your accreditation body asks for — and a warning when a package
+        would fail in the LMS.</p>
+      <div class="cta-row">
+        <!-- TODO: replace # with your Lemon Squeezy links -->
+        <a class="btn primary" href="#">Download free</a>
+        <a class="btn ghost" href="#pricing">See licenses</a>
+      </div>
+      <p class="cta-note">Free version checks one package at a time. Windows exe, nothing leaves your computer.</p>
+    </div>
+
+    <div>
+      <div class="report" id="report">
+        <div class="bar">
+          <span class="tab on">Course Summary</span><span class="tab">Screen Details</span>
+          <span class="tab">Credit Record</span><span class="tab">Rules</span>
+        </div>
+        <table>
+          <tr><th>Course</th><th>Type</th><th>Screens</th><th>Questions</th><th>Seat time</th><th>Checks</th></tr>
+          <tr class="ok"><td>Time Management</td><td>Storyline</td><td class="num">37</td><td class="num">15</td><td class="num">0:42:39</td><td>✓ pass trigger ok</td></tr>
+          <tr><td>Mind Quest</td><td>Storyline</td><td class="num">49</td><td class="num">14</td><td class="num">0:27:40</td><td>✓</td></tr>
+          <tr class="warn"><td>Difficult Conversations</td><td>Rise</td><td class="num">25</td><td class="num">8</td><td class="num">0:12:25</td><td>⚠ 1 embed to time by hand</td></tr>
+        </table>
+        <div class="formula">(3,309 words ÷ 180) + 0.0 A/V min + (15 × 1.85) = 46.1 min <b>→ 0.5 CPE credits</b></div>
+      </div>
+      <p class="report-cap">Real output from real published courses — every number traceable to a slide or block.</p>
+    </div>
+  </div>
+
+  <section>
+    <p class="eyebrow">Why not the built-in number?</p>
+    <h2>Storyline's Duration field adds up timelines. Rise has nothing.</h2>
+    <div class="versus">
+      <div class="v-card">
+        <h3>What you have today</h3>
+        <ul>
+          <li>A slide with 300 words and no audio counts as <span class="mono">0:00:05</span></li>
+          <li>Rise gives no duration at all — people use stopwatches</li>
+          <li>Word counts done by hand, screen by screen</li>
+          <li>Credit arithmetic lives in someone's head</li>
+        </ul>
+      </div>
+      <div class="v-card us">
+        <h3>What SCORM Check reads from the package</h3>
+        <ul>
+          <li>Narration and video at their real length, per layer</li>
+          <li>Reading time from the actual text — <span class="mono">125 wpm</span>, or the NASBA <span class="mono">180 wpm</span> preset</li>
+          <li>Every quiz and knowledge-check question counted</li>
+          <li>The credit working shown, ready to file</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">One Excel workbook</p>
+    <h2>Four sheets, every assumption written down.</h2>
+    <div class="sheets">
+      <div class="sheet"><span class="mono">Sheet 1</span><h3>Course Summary</h3><p>One row per package: seat time, words, questions, A/V minutes, reporting mode, checks.</p></div>
+      <div class="sheet"><span class="mono">Sheet 2</span><h3>Screen Details</h3><p>Every slide and block with the rule applied, so a reviewer can verify any number.</p></div>
+      <div class="sheet"><span class="mono">Sheet 3 · licensed</span><h3>Credit Record</h3><p>The NASBA word-count formula worked out per course, plus IACET CEUs and 50-minute hours.</p><span class="lock">The audit sheet providers file</span></div>
+      <div class="sheet"><span class="mono">Sheet 4</span><h3>Rules &amp; Assumptions</h3><p>The exact rules used, printed on the report — nothing hidden.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="checks">
+      <p class="eyebrow" style="color:#7BD8B0">Before the upload, not after</p>
+      <h2>Package checks that save a support ticket</h2>
+      <ul>
+        <li>Storyline results slide that passes everyone — the trigger compares the pass mark to itself</li>
+        <li>imsmanifest.xml missing or zipped inside a folder — the most common LMS upload failure</li>
+        <li>Manifest mastery score that doesn't match the course pass mark</li>
+        <li class="good">SCORM version and LMS reporting mode confirmed per package</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <p class="eyebrow">Pricing</p>
+    <h2>Free to answer a question. Licensed to file the answer.</h2>
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <p class="price">$0</p>
+        <ul>
+          <li>One package at a time</li>
+          <li>Seat time + screen-by-screen detail</li>
+          <li>Package checks</li>
+          <li>No account</li>
+        </ul>
+        <!-- TODO: replace # with your Lemon Squeezy free-product link -->
+        <a class="btn ghost" href="#">Download free</a>
+      </div>
+      <div class="plan hot">
+        <span class="badge">FOR PROVIDERS</span>
+        <h3>Individual</h3>
+        <p class="price">$79<small>/year</small></p>
+        <ul>
+          <li>Whole folders in one consolidated workbook</li>
+          <li><strong>Credit Record</strong> audit sheet (NASBA · IACET)</li>
+          <li>2 computers</li>
+          <li>Updates when Articulate changes its formats</li>
+        </ul>
+        <!-- TODO: replace # with your Lemon Squeezy Individual checkout link -->
+        <a class="btn primary" href="#">Buy Individual</a>
+      </div>
+      <div class="plan">
+        <h3>Team</h3>
+        <p class="price">$249<small>/year</small></p>
+        <ul>
+          <li>Everything in Individual</li>
+          <li>5 people</li>
+          <li>Priority fixes on format changes</li>
+        </ul>
+        <!-- TODO: replace # with your Lemon Squeezy Team checkout link -->
+        <a class="btn ghost" href="#">Buy Team</a>
+      </div>
+    </div>
+    <p class="cta-note">14-day refund, no questions. Sold through Lemon Squeezy (they handle tax and receipts).</p>
+  </section>
+
+  <section id="faq">
+    <p class="eyebrow">FAQ</p>
+    <h2>Questions providers ask</h2>
+    <details><summary>Does it send my courses anywhere?</summary><p>No. It runs on your computer and only touches the internet to check a license key. Course files never leave your machine.</p></details>
+    <details><summary>How accurate is it?</summary><p>As accurate as the method you choose. The default rules are the ones reviewers already accept: narration at its real length, 125 words per minute for reading, a minute per question. The NASBA preset is the published self-study formula. Either way, the working is printed on the report.</p></details>
+    <details><summary>What can't it time?</summary><p>YouTube and Vimeo embeds, custom code blocks, and Storyline blocks inside Rise. They're flagged on the report so you can time them by hand and add them.</p></details>
+    <details><summary>Can't I just run the free version once per package?</summary><p>You can, and for two or three courses you should. You'll get a separate one-course file each time. The license exists for the other cases: one workbook covering the whole folder, and the Credit Record sheet for CE documentation.</p></details>
+    <details><summary>Windows only?</summary><p>The exe is Windows. The Python version runs on Mac and Linux — install Python, then <code>pip install openpyxl</code> and <code>python -m scormcheck yourfolder</code>.</p></details>
+    <details><summary>Storyline 3 or older Rise exports?</summary><p>Same file formats, so yes. If a package doesn't read, send it over — you'll get a fix or a refund.</p></details>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>SCORM Check</strong> · support: <a href="mailto:scormcheckapp@gmail.com">scormcheckapp@gmail.com</a> · made by Jainam Shah</p>
+    <p style="margin-top:.5rem">Not affiliated with Articulate. Articulate, Storyline and Rise are trademarks of Articulate Global, LLC. SCORM is a specification of Advanced Distributed Learning (ADL).</p>
+  </div>
+</footer>
+
+</body>
+</html>
